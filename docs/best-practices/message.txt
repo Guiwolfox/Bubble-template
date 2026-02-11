@@ -1,0 +1,95 @@
+Differences between traditional database design & Bubble database design
+
+I have noticed years ago that there are quite some differences between traditional databases & Bubble database and along the way, I have been discovering others on the go and I can sum them up as follows :
+
+1. Object-Oriented vs. Relational
+Traditional relational databases rely on Â« Foriegn Keys Â» to establish relationships between tables.
+So for example :
+if you have 2 tables (User (UserID, UserName), BankAccount (AccountNumber)) so the relationship between them is 1 to many which means that 1 user can have many bank accounts while 1 bank account could be owned by one and only one user.
+You would put the Â«UserIDÂ» field from the Â«UserÂ» table into the Â«BankAccountÂ» table to represent this 1 to many relationship and this makes the Â«UserIDÂ» field here a Â« Foreign Key Â» in the Â« BankAccount Â» table.
+
+On the other hand, Bubbleâ€™s database is Object-oriented which means that every Â« Data Type Â» (equivalent to Tables) is more like an object with fields and relationships so in Bubble you donâ€™t need to manage relationships manually but rather than that they are managed through references between objects.
+So if we take the same example above, in Bubble it will be represented like this :
+You would put the object Â« User Â» as a field in the Â« BankAccount Â» data type so the data type Â« BankAccount Â» will look like this :
+Data Type : Â« BankAccount Â» - Fields (AccountNumber (number), Owner (User) )
+You see here the field Â« Owner Â» is of type Â« User Â» so weâ€™re linking the Â« User Â» object itself rather than putting the primary key of the Â« User Â» as a foreign key in the Â« AccountNumber Â» data type.
+
+2. Built-in List Fields
+Bubble allows you to create fields that are lists of things, which is does not exist in traditional relational databases.
+If we take the above example, it could be represented like this in Bubble :
+Data Type : Â« User Â» - Fields (UserName, AccountNumbers (List of AccountNumber))
+Data Type : Â« BankAccount Â» - Fields (AccountNumber (number)
+The Â« List of AccountNumber Â» you see above doesnâ€™t exist in traditional relational databases.
+
+3. Reverse Referencing / Inversed Linking / Child-Parent Linking
+Whatever you name it. In Bubble you can design your DB so that the child refers to the parent and then search for all children belonging to a parent. By the way, this proved to be the better option in Bubble when it comes to scalability & performance.
+
+So again the above example should look like this :
+User (UserName)
+BankAccount (AccountNumber, Owner (User))
+
+In Bubble, this is better than doing like this :
+User (UserName, AccountNumbers (List of AccountNumber))
+BankAccount (AccountNumber)
+
+:white_check_mark: Personally I always prefer to go for inversed linking rather than Lists for better scalability & performance.
+
+4. No Table Joins, Just Searches
+While in traditional databases, youâ€™d join tables. In Bubble, you search for data and traverse relationships directly. You wanna use Â« Where Â» conditions, these are the constraints you add in your Â« Search Â» in order to narrow down your search results.
+
+5. Flat Structure vs. Normalized
+Traditional databases prioritize or embrace nomalization which is the process of organizing data in the database tables and establishing relationships between the tables according to rules that force you always to avoid redundancy.
+Meanwhile, in Bubble you should denormalize data for faster reads.
+In other words, while traditional databases embrace a chained set of relationships and avoid redundancy, Bubble database design should be flat (i.e. no chains) so that you can access data faster and without the need to perform several nested searches or complex expressions.
+I will show a detailed example on what this means although itâ€™s worth mentioning that this also serves Â« Privacy Rules Â» settings in Bubble.
+
+How many times you wished there was the possibility to configure such a privacy rule :
+Wâ€™s Xâ€™s Yâ€™s Zâ€™s field is Current Userâ€™s company
+While in Bubble you find that this is not possible in the Â« Privacy Rules Â» settings :exclamation_question_mark:
+
+Although I used to see this previously as a limitation, but I believe itâ€™s a good sign & reminder that database design in Bubble is different and that Privacy Rules should be taken into consideration at the very beginning during the backend design.
+
+:white_check_mark: For me, This is a reminder that database in Bubble should be â€œflatâ€ rather than â€œChainedâ€ as this will not only make privacy rules settings easier but also searches more efficient with no need for nesting conditions in Searches (i.e. no complex expressions across your application).
+
+6. Privacy Rules Over Joins
+Unlike relational databases that have role-based access at the query level, Bubble uses privacy rules set at the data type level. This means that you should properly define Privacy Rules to prevent unauthorized reads/writes and protect sensitive data. Yes itâ€™s your responsability as a developer and privacy rules are a cornerstone in your application security journey.
+This means that the same Â« Do a Search for Â» expression could return different results based on the privacy rules settings or even might not return anything at all if the userâ€™s rÃ´le doesnâ€™t allow him to access this data type at all.
+
+You should know that if you write complex expressions to retrieve data or if there are some privacy rules that you canâ€™t write because you need Xâ€™s Yâ€™s Zâ€™s expression which is not allowed in Bubble then trust me your database design is not optimized :cross_mark:
+
+7. Option Sets vs. Lookup Tables
+For fixed data like Â« categories Â» or Â« statuses Â», Bubble uses Option Sets instead of lookup tables while in traditional databases we used something called Â« Lookup Tables Â» which are simply tables that usually have an Â« ID Â» & Â« Value Â» columns to respresent different Â« categories Â» or Â« statuses Â».
+
+:white_check_mark: Just always make sure that you donâ€™t store sensitive data in Option Sets, otherwise youâ€™re good to go.
+
+Real-world Example
+Letâ€™s say that you are creating an application for project management where each company signs up on your application, create a company profile and then start defining projects and each project has tasks.
+So itâ€™s clear that you have these data types:
+User
+Company
+Project
+Task
+
+Each user belongs to a company, each company can create many projects and each project can have many tasks.
+
+So the question now is how to structure your database for scalability & performance and also put in your mind early at this stage the Â« Privacy Rules Â» ?
+
+Based on the above concepts, your database design should look like this (I will focus more on relationships rather than every data type fields for simplicity) :
+
+User (userName (text), company (Company))
+Company (companyName (text))
+Project (projectName (text), company (Company))
+Task (taskName (text), project (Project), company (Company))
+
+Note the following :
+
+We didnâ€™t use lists although we couldâ€™ve used them :cross_mark:
+The field company (Company) exists in both data types Â« Project Â» & Â« Task Â». This shows that the relationship between the data types is flattened not chained and this would also help in configuring your Privacy Rules correctly and retrieve results more efficiently because there is no need for deep lookups :white_check_mark:
+Summary / Key Points :
+
+Use inversed linking rather than lists for better scalability
+Avoid deep chain expressions in searches as they are slower and consume more Wus
+Add redundant shortcut field to make your database structure flat not chained as this simplifies privacy rules & searching
+Set privacy rules on each data type properly and consider them early during your database design phase. Donâ€™t just build then configure privacy rules later.
+Maintain redundant field consistency. Although we donâ€™t like redundancy but here you trade off write complexity for read performance
+If your design is correct, your privacy rules will match your business rules and will apply without any problems plus you wonâ€™t find any need in your application to do complex expressions or nested / complex searches.
