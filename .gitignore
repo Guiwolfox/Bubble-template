@@ -14,3 +14,6 @@ tmp/
 # Large binary files (extracted texts are committed instead)
 docs/best-practices/*.pdf
 exports/*.bubble
+
+# Exports JSON intermediaires
+exports/*.json
