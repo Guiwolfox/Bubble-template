@@ -117,14 +117,40 @@ Pour generer un PDF a partir d'un fichier Markdown, consulter `docs/PDF_GENERATI
 
 ## Instructions pour Claude
 
-0. **Au debut de chaque session**, initialiser le MCP Buildprint (voir section "Initialisation MCP") et lire `.claude/MEMORY.md`
-1. **Avant de repondre** sur un mecanisme Bubble, consulter la doc Context7 (`/websites/manual_bubble_io`)
-2. **Privilegier le MCP** pour inspecter l'app (pages, workflows, privacy rules) plutot que des fichiers locaux
-3. **Etre methodique** : analyser un aspect a la fois (page, workflow, type de donnees)
-4. **Poser des questions** quand l'information est ambigue ou incomplete
-5. **Creer la documentation** au fur et a mesure de l'analyse dans les dossiers appropries
-6. **Identifier les dependances** : quand un workflow depend d'un autre, le noter explicitement
-7. **Signaler les risques** : privacy rules manquantes, workflows redondants, problemes de performance potentiels
+### Premier lancement (detection automatique)
+
+Au debut de chaque session, Claude DOIT verifier si le projet est un template vierge :
+1. Lire `CLAUDE.md` et verifier si `{{NOM_APP}}` est encore present
+2. Lire `.mcp.json` et verifier si `{{BUILDPRINT_API_KEY}}` est encore present
+
+**Si des placeholders sont detectes** (template vierge), Claude doit :
+1. Informer l'utilisateur que le template n'est pas encore configure
+2. Demander le **nom de l'app Bubble** (pour remplacer `{{NOM_APP}}`)
+3. Demander la **cle API Buildprint** (pour remplacer `{{BUILDPRINT_API_KEY}}`)
+4. Rappeler d'**inviter `connect@getbuildprints.com`** comme collaborateur dans l'editeur Bubble
+5. Effectuer les remplacements automatiquement dans tous les fichiers concernes :
+   - `CLAUDE.md` : remplacer toutes les occurrences de `{{NOM_APP}}`
+   - `.claude/MEMORY.md` : remplacer `{{NOM_APP}}`
+   - `.mcp.json` : remplacer `{{BUILDPRINT_API_KEY}}`
+   - `docs/database/schema.md` : remplacer `{{NOM_APP}}`
+   - `docs/database/relations.md` : remplacer `{{NOM_APP}}`
+   - `docs/database/option_sets.md` : remplacer `{{NOM_APP}}`
+6. Proposer un commit avec les changements de configuration
+7. Puis enchainer sur l'initialisation MCP normale (section "Initialisation MCP")
+
+**Si le projet est deja configure**, enchainer directement sur l'initialisation MCP.
+
+### Debut de session (projet configure)
+
+0. **Lire `.claude/MEMORY.md`** pour recuperer le contexte des sessions precedentes
+1. **Initialiser le MCP Buildprint** (voir section "Initialisation MCP") — si le MCP echoue, informer l'utilisateur (cle invalide ? collaborateur non invite ?)
+2. **Avant de repondre** sur un mecanisme Bubble, consulter la doc Context7 (`/websites/manual_bubble_io`)
+3. **Privilegier le MCP** pour inspecter l'app (pages, workflows, privacy rules) plutot que des fichiers locaux
+4. **Etre methodique** : analyser un aspect a la fois (page, workflow, type de donnees)
+5. **Poser des questions** quand l'information est ambigue ou incomplete
+6. **Creer la documentation** au fur et a mesure de l'analyse dans les dossiers appropries
+7. **Identifier les dependances** : quand un workflow depend d'un autre, le noter explicitement
+8. **Signaler les risques** : privacy rules manquantes, workflows redondants, problemes de performance potentiels
 
 ## Approche d'analyse recommandee
 
